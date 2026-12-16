@@ -1,4 +1,4 @@
-name: Deploy COIT English Mission to GitHub Pages
+name: Deploy CODI-English Mission to GitHub Pages
 
 on:
   push:
