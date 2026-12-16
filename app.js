@@ -26,6 +26,7 @@ let timerId = null;
 let remainingSeconds = 0;
 let attemptActive = false;
 let blurWasCounted = false;
+let lastIntegrityAt = 0;
 
 async function loadExams() {
   try {
@@ -67,7 +68,7 @@ function escapeHtml(value) {
   })[char]);
 }
 
-function startExam(examId) {
+async function startExam(examId) {
   currentExam = exams.find((exam) => exam.id === examId);
   if (!currentExam) return;
   currentIndex = 0;
@@ -76,6 +77,14 @@ function startExam(examId) {
   remainingSeconds = PRACTICE_MINUTES * 60;
   attemptActive = true;
   blurWasCounted = false;
+  lastIntegrityAt = 0;
+  if (document.documentElement.requestFullscreen) {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch (error) {
+      console.warn('Could not enter fullscreen; the practice attempt will continue:', error);
+    }
+  }
   ui['quiz-term'].textContent = `${TERM_LABELS[currentExam.termId] || currentExam.term} · ${currentExam.year}`;
   ui['quiz-name'].textContent = `Mã đề ${currentExam.code}`;
   ui['exam-audio'].pause();
@@ -174,6 +183,9 @@ function storeCurrentAnswer(value) {
 
 function recordIntegrityEvent() {
   if (!attemptActive) return;
+  const now = Date.now();
+  if (now - lastIntegrityAt < 1200) return;
+  lastIntegrityAt = now;
   strikes += 1;
   updateAnswerProgress();
 }
@@ -225,6 +237,11 @@ function returnToList() {
   document.querySelector('.site-header').classList.remove('is-hidden');
   document.querySelector('.site-footer').classList.remove('is-hidden');
   currentExam = null;
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch((error) => {
+      console.warn('Could not leave fullscreen after the practice attempt:', error);
+    });
+  }
   window.scrollTo(0, 0);
 }
 
@@ -274,6 +291,30 @@ ui['result-modal'].addEventListener('click', (event) => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && attemptActive) recordIntegrityEvent();
+});
+document.addEventListener('contextmenu', (event) => {
+  if (attemptActive) event.preventDefault();
+});
+document.addEventListener('copy', (event) => {
+  if (attemptActive) event.preventDefault();
+});
+document.addEventListener('cut', (event) => {
+  if (attemptActive) event.preventDefault();
+});
+document.addEventListener('dragstart', (event) => {
+  if (attemptActive) event.preventDefault();
+});
+document.addEventListener('keydown', (event) => {
+  if (!attemptActive) return;
+  const key = event.key.toLowerCase();
+  const modifier = event.ctrlKey || event.metaKey;
+  const developerToolsShortcut = event.key === 'F12'
+    || (modifier && ['u', 's'].includes(key))
+    || (modifier && event.shiftKey && ['i', 'j', 'c'].includes(key));
+  if (developerToolsShortcut) {
+    event.preventDefault();
+    recordIntegrityEvent();
+  }
 });
 window.addEventListener('blur', () => {
   if (attemptActive && !blurWasCounted) {
