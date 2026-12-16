@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1c2b">
+    <meta name="description" content="COIT - English Mission: luyện đề Tiếng Anh lớp 12, có audio và tự chấm điểm.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <title>COIT - English Mission</title>
+    <link rel="icon" href="assets/coit-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="COIT English Mission - Trang chủ">
+        <img src="assets/coit-mark.svg" alt="" width="42" height="42">
+        <span class="brand-copy"><strong>COIT</strong><small>ENGLISH MISSION</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#practice">Luyện đề</a>
+        <a href="#how-to">Cách luyện</a>
+        <a href="#about">Giới thiệu</a>
+      </nav>
+      <a class="header-cta" href="#practice">Chọn đề <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-content">
+          <p class="eyebrow"><span class="live-dot"></span> ENGLISH PRACTICE · GRADE 12</p>
+          <h1>Mỗi đề thi,<br><span>một bước tiến.</span></h1>
+          <p class="hero-copy">Luyện nghe và làm đề Tiếng Anh lớp 12 theo từng học kỳ. Tập trung, hoàn thành bài thi, xem điểm ngay.</p>
+          <a class="button button-primary" href="#practice">Khám phá đề thi <span aria-hidden="true">↓</span></a>
+          <div class="hero-proof">
+            <span><b>50′</b> thời gian luyện</span>
+            <i></i>
+            <span><b>1201 · 1202</b> mã đề</span>
+            <i></i>
+            <span><b>4</b> đợt kiểm tra</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="mission-card">
+            <div class="mission-card-top"><span class="tiny-mark">C</span><span>MISSION BRIEF</span><span class="card-status">READY</span></div>
+            <div class="sound-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="mission-label">YOUR NEXT CHALLENGE</p>
+            <strong>Listen. Think.<br>Choose your answer.</strong>
+            <div class="mission-card-bottom"><span>GRADE 12</span><span>●  AUDIO READY</span></div>
+          </div>
+          <div class="floating-note note-top"><span>01</span> Practice with purpose</div>
+          <div class="floating-note note-bottom"><span>02</span> Progress, not pressure</div>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Thông tin luyện đề">
+        <div><strong id="exam-count">—</strong><span>ĐỀ LUYỆN</span></div>
+        <div><strong>1201 / 1202</strong><span>MÃ ĐỀ ĐƯỢC CHỌN</span></div>
+        <div><strong>4 KỲ</strong><span>GIỮA KỲ & CUỐI KỲ</span></div>
+        <div><strong>NGHE + LÀM</strong><span>AUDIO TÍCH HỢP</span></div>
+      </section>
+
+      <section class="practice-section section-wrap" id="practice">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow eyebrow-dark">THE PRACTICE ROOM</p>
+            <h2>Chọn thử thách của bạn</h2>
+            <p class="section-intro">Chọn kỳ thi, mở một mã đề và bắt đầu làm bài. Mỗi lượt làm được tính giờ riêng.</p>
+          </div>
+          <label class="filter-label" for="term-filter">LỌC THEO KỲ
+            <select id="term-filter">
+              <option value="all">Tất cả kỳ thi</option>
+              <option value="midterm-1">Giữa kỳ I</option>
+              <option value="midterm-2">Giữa kỳ II</option>
+              <option value="final-1">Cuối kỳ I</option>
+              <option value="final-2">Cuối kỳ II</option>
+            </select>
+          </label>
+        </div>
+        <div id="exam-list" class="exam-grid" aria-live="polite">
+          <p class="loading-message">Đang tải đề thi...</p>
+        </div>
+      </section>
+
+      <section class="how-section" id="how-to">
+        <div class="section-wrap how-inner">
+          <div>
+            <p class="eyebrow">YOUR 50-MINUTE MISSION</p>
+            <h2>Vào phòng thi.<br><span>Tập trung hết mình.</span></h2>
+          </div>
+          <div class="how-steps">
+            <article><span>01</span><div><h3>Chọn kỳ & mã đề</h3><p>Mỗi kỳ có mã 1201 và 1202. Danh sách bám theo đề trong tài liệu đã gửi.</p></div></article>
+            <article><span>02</span><div><h3>Nghe và trả lời</h3><p>Bật audio trong bài, chọn đáp án hoặc điền câu trả lời theo đúng dạng đề.</p></div></article>
+            <article><span>03</span><div><h3>Nộp bài, xem kết quả</h3><p>Hệ thống chấm tự động và báo số lần rời tab hoặc thoát toàn màn hình.</p></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="notice-wrap section-wrap" id="about">
+        <div class="notice-icon" aria-hidden="true">i</div>
+        <div><strong>Lưu ý khi luyện đề</strong><p>Đề giữa kỳ có 40 câu, đề cuối kỳ có 32 câu theo bộ tài liệu đã gửi; đồng hồ luyện tập đặt 50 phút theo yêu cầu. Phần điền từ giữa kỳ dùng các lựa chọn trong word bank gốc. Khi chuyển tab hoặc rời trang, lượt làm sẽ được ghi nhận là có dấu hiệu mất tập trung. Đây là website tĩnh: tính năng này chỉ là nhắc nhở trên trình duyệt, không thể xác minh gian lận hay bảo vệ đáp án tuyệt đối.</p></div>
+      </section>
+    </main>
+
+    <section class="quiz-shell is-hidden" id="quiz-shell" aria-label="Phòng làm bài">
+      <div class="quiz-topbar">
+        <a class="brand brand-small" href="#" id="exit-quiz" aria-label="Thoát bài thi">
+          <img src="assets/coit-mark.svg" alt="" width="34" height="34">
+          <span class="brand-copy"><strong>COIT</strong><small>MISSION ROOM</small></span>
+        </a>
+        <div class="quiz-title"><span id="quiz-term">ĐỀ LUYỆN</span><strong id="quiz-name">Mã đề 1201</strong></div>
+        <div class="timer-box" id="timer-box"><span>THỜI GIAN CÒN</span><strong id="timer">50:00</strong></div>
+      </div>
+      <div class="quiz-layout">
+        <section class="question-panel">
+          <div class="question-toolbar"><span id="question-section">SECTION</span><span id="question-progress">CÂU 1 / 40</span></div>
+          <div id="audio-panel" class="audio-panel is-hidden">
+            <div class="audio-copy"><span class="audio-icon" aria-hidden="true">♫</span><span><strong>Audio của đề thi</strong><small>Hãy nghe kỹ nội dung trước khi trả lời</small></span></div>
+            <audio id="exam-audio" controls preload="none"></audio>
+          </div>
+          <div class="passage-panel is-hidden" id="passage-panel"><span>READING PASSAGE</span><p id="question-context"></p></div>
+          <div class="question-body">
+            <p class="question-kicker" id="question-kicker">LISTENING · QUESTION 1</p>
+            <h2 id="question-prompt"></h2>
+            <div id="answer-options" class="answer-options"></div>
+          </div>
+          <div class="question-nav">
+            <button type="button" class="button button-quiet" id="prev-question">← Câu trước</button>
+            <div id="question-dots" class="question-dots" aria-label="Đi đến câu hỏi"></div>
+            <button type="button" class="button button-primary" id="next-question">Câu tiếp <span aria-hidden="true">→</span></button>
+            <button type="button" class="button button-submit is-hidden" id="submit-quiz">Nộp bài</button>
+          </div>
+        </section>
+        <aside class="quiz-aside">
+          <div class="aside-card">
+            <p class="eyebrow eyebrow-dark">MISSION STATUS</p>
+            <h3 id="answered-count">0 câu đã trả lời</h3>
+            <div class="progress-track"><span id="answer-progress"></span></div>
+            <p class="aside-muted">Lưu ý: rời khỏi trang hoặc chuyển tab sẽ được ghi nhận.</p>
+            <div class="integrity-status" id="integrity-status"><span>✓</span><span>Chưa ghi nhận rời tab</span></div>
+          </div>
+          <div class="aside-card question-index-card">
+            <p class="eyebrow eyebrow-dark">QUESTION MAP</p>
+            <div id="question-map" class="question-map"></div>
+            <div class="map-legend"><span><i class="legend-done"></i>Đã làm</span><span><i></i>Chưa làm</span></div>
+          </div>
+          <p class="privacy-note">Câu trả lời của lượt này chỉ được giữ tạm trong bộ nhớ của trang. Không có tài khoản học sinh hoặc bảng xếp hạng.</p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="modal-backdrop is-hidden" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <section class="result-card">
+        <button class="modal-close" id="close-result" type="button" aria-label="Đóng kết quả">×</button>
+        <p class="eyebrow eyebrow-dark">MISSION COMPLETE</p>
+        <h2 id="result-title">Bạn đã hoàn thành!</h2>
+        <div class="result-score"><strong id="result-score">0</strong><span>/ 10</span></div>
+        <p id="result-detail" class="result-detail"></p>
+        <div id="result-integrity" class="result-integrity"></div>
+        <div id="answer-review" class="answer-review"></div>
+        <button class="button button-primary result-done" type="button" id="finish-review">Trở về danh sách đề</button>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="#" aria-label="COIT English Mission - Trang chủ">
+            <img src="assets/coit-mark.svg" alt="" width="42" height="42">
+            <span class="brand-copy"><strong>COIT</strong><small>ENGLISH MISSION</small></span>
+          </a>
+          <p>Rèn luyện mỗi ngày.<br>Vững vàng trên hành trình tiếng Anh.</p>
+        </div>
+        <div class="footer-column"><strong>LUYỆN TẬP</strong><a href="#practice">Giữa kỳ I</a><a href="#practice">Giữa kỳ II</a><a href="#practice">Cuối kỳ I</a><a href="#practice">Cuối kỳ II</a></div>
+        <div class="footer-column"><strong>HƯỚNG DẪN</strong><a href="#how-to">Cách luyện đề</a><a href="#about">Lưu ý & giới hạn</a><a href="#practice">Chọn mã đề</a></div>
+        <div class="footer-column"><strong>THÔNG TIN</strong><a href="https://profilevtc.netlify.app/" target="_blank" rel="noopener noreferrer">Tác giả: Võ Thành Công ↗</a><span>COIT · English Mission</span><span>© 2026</span></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 COIT - English Mission. Made for learners.</span><a href="https://profilevtc.netlify.app/" target="_blank" rel="noopener noreferrer">Được thiết kế bởi <b>Võ Thành Công ↗</b></a></div>
+    </footer>
+  </body>
+</html>

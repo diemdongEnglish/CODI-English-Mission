@@ -1,0 +1,295 @@
+const PRACTICE_MINUTES = 50;
+const TERM_LABELS = {
+  'midterm-1': 'Giữa kỳ I',
+  'midterm-2': 'Giữa kỳ II',
+  'final-1': 'Cuối kỳ I',
+  'final-2': 'Cuối kỳ II'
+};
+
+const ui = Object.fromEntries([
+  'exam-list', 'term-filter', 'exam-count', 'quiz-shell', 'quiz-term', 'quiz-name',
+  'timer', 'timer-box', 'question-section', 'question-progress', 'audio-panel',
+  'exam-audio', 'passage-panel', 'question-context', 'question-kicker',
+  'question-prompt', 'answer-options', 'prev-question', 'next-question',
+  'submit-quiz', 'question-dots', 'question-map', 'answered-count',
+  'answer-progress', 'integrity-status', 'result-modal', 'result-score',
+  'result-detail', 'result-integrity', 'answer-review', 'finish-review',
+  'close-result', 'exit-quiz'
+].map((id) => [id, document.getElementById(id)]));
+
+let exams = [];
+let currentExam = null;
+let currentIndex = 0;
+let answers = new Map();
+let strikes = 0;
+let timerId = null;
+let remainingSeconds = 0;
+let attemptActive = false;
+let blurWasCounted = false;
+
+async function loadExams() {
+  try {
+    const response = await fetch('data/exams.json');
+    if (!response.ok) throw new Error(`Could not load exams (${response.status})`);
+    const payload = await response.json();
+    if (!Array.isArray(payload) || payload.length === 0) throw new Error('Exam list is empty');
+    exams = payload;
+    ui['exam-count'].textContent = String(exams.length);
+    renderExamList();
+  } catch (error) {
+    ui['exam-list'].innerHTML = '<p class="empty-message">Không tải được dữ liệu đề thi. Hãy chạy website qua máy chủ cục bộ hoặc GitHub Pages.</p>';
+    console.error('Exam data loading failed:', error);
+  }
+}
+
+function renderExamList() {
+  const filter = ui['term-filter'].value;
+  const visible = exams.filter((exam) => filter === 'all' || exam.termId === filter);
+  if (!visible.length) {
+    ui['exam-list'].innerHTML = '<p class="empty-message">Chưa có đề thi cho kỳ này.</p>';
+    return;
+  }
+
+  ui['exam-list'].innerHTML = visible.map((exam) => `
+    <article class="exam-card">
+      <div class="exam-card-top"><span class="term-chip">${escapeHtml(TERM_LABELS[exam.termId] || exam.term)}</span><span class="exam-year">${escapeHtml(exam.year)}</span></div>
+      <h3>${escapeHtml(TERM_LABELS[exam.termId] || exam.term)} · Mã đề ${escapeHtml(exam.code)}</h3>
+      <p>${exam.questions.length} câu · Có audio nghe · Tự chấm điểm</p>
+      <div class="exam-meta"><span>Mã đề ${escapeHtml(exam.code)}</span><span>${PRACTICE_MINUTES} phút</span></div>
+      <button class="exam-card-button" type="button" data-exam-id="${escapeHtml(exam.id)}">Bắt đầu luyện đề <span aria-hidden="true">→</span></button>
+    </article>
+  `).join('');
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function startExam(examId) {
+  currentExam = exams.find((exam) => exam.id === examId);
+  if (!currentExam) return;
+  currentIndex = 0;
+  answers = new Map();
+  strikes = 0;
+  remainingSeconds = PRACTICE_MINUTES * 60;
+  attemptActive = true;
+  blurWasCounted = false;
+  ui['quiz-term'].textContent = `${TERM_LABELS[currentExam.termId] || currentExam.term} · ${currentExam.year}`;
+  ui['quiz-name'].textContent = `Mã đề ${currentExam.code}`;
+  ui['exam-audio'].pause();
+  ui['exam-audio'].removeAttribute('src');
+  if (currentExam.audio) {
+    ui['exam-audio'].src = currentExam.audio;
+    ui['audio-panel'].classList.remove('is-hidden');
+  } else {
+    ui['audio-panel'].classList.add('is-hidden');
+  }
+  document.querySelector('main').classList.add('is-hidden');
+  document.querySelector('.site-header').classList.add('is-hidden');
+  document.querySelector('.site-footer').classList.add('is-hidden');
+  ui['quiz-shell'].classList.remove('is-hidden');
+  window.scrollTo(0, 0);
+  renderQuestion();
+  updateClock();
+  timerId = window.setInterval(() => {
+    remainingSeconds -= 1;
+    updateClock();
+    if (remainingSeconds <= 0) submitExam(true);
+  }, 1000);
+}
+
+function updateClock() {
+  const minutes = Math.floor(Math.max(remainingSeconds, 0) / 60);
+  const seconds = Math.max(remainingSeconds, 0) % 60;
+  ui.timer.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  ui['timer-box'].classList.toggle('timer-warning', remainingSeconds <= 300);
+}
+
+function renderQuestion() {
+  const question = currentExam.questions[currentIndex];
+  if (!question) return;
+  ui['question-progress'].textContent = `CÂU ${currentIndex + 1} / ${currentExam.questions.length}`;
+  ui['question-section'].textContent = question.section || 'QUESTION';
+  ui['question-kicker'].textContent = `${question.section || 'QUESTION'} · QUESTION ${question.number}`;
+  ui['question-prompt'].textContent = question.prompt;
+
+  if (question.context) {
+    ui['question-context'].textContent = question.context;
+    ui['passage-panel'].classList.remove('is-hidden');
+  } else {
+    ui['passage-panel'].classList.add('is-hidden');
+  }
+
+  const selected = answers.get(question.number);
+  if (question.options?.length) {
+    ui['answer-options'].innerHTML = question.options.map((option, index) => {
+      const value = option.label || String.fromCharCode(65 + index);
+      const isSelected = selected === value;
+      return `<button type="button" class="answer-option${isSelected ? ' is-selected' : ''}" data-answer="${escapeHtml(value)}" aria-pressed="${isSelected}">
+        <span class="option-letter">${escapeHtml(value)}</span><span>${escapeHtml(option.text)}</span>
+      </button>`;
+    }).join('');
+  } else {
+    ui['answer-options'].innerHTML = `<label class="sr-only" for="written-answer">Câu trả lời câu ${question.number}</label><input class="answer-input" id="written-answer" type="text" autocomplete="off" placeholder="Nhập câu trả lời..." value="${escapeHtml(selected || '')}">`;
+  }
+
+  ui['prev-question'].disabled = currentIndex === 0;
+  ui['prev-question'].style.opacity = currentIndex === 0 ? '.45' : '1';
+  const isLast = currentIndex === currentExam.questions.length - 1;
+  ui['next-question'].classList.toggle('is-hidden', isLast);
+  ui['submit-quiz'].classList.toggle('is-hidden', !isLast);
+  renderQuestionIndicators();
+  updateAnswerProgress();
+}
+
+function renderQuestionIndicators() {
+  ui['question-dots'].innerHTML = currentExam.questions.map((question, index) =>
+    `<button type="button" class="question-dot${index === currentIndex ? ' is-current' : ''}${answers.has(question.number) ? ' is-answered' : ''}" data-question-index="${index}" aria-label="Đi đến câu ${question.number}"></button>`
+  ).join('');
+  ui['question-map'].innerHTML = currentExam.questions.map((question, index) =>
+    `<button type="button" class="map-item${index === currentIndex ? ' is-current' : ''}${answers.has(question.number) ? ' is-answered' : ''}" data-question-index="${index}" aria-label="Đi đến câu ${question.number}">${question.number}</button>`
+  ).join('');
+}
+
+function updateAnswerProgress() {
+  const total = currentExam.questions.length;
+  const count = answers.size;
+  ui['answered-count'].textContent = `${count} / ${total} câu đã trả lời`;
+  ui['answer-progress'].style.width = `${total ? count / total * 100 : 0}%`;
+  ui['integrity-status'].classList.toggle('has-flags', strikes > 0);
+  ui['integrity-status'].innerHTML = strikes
+    ? `<span>!</span><span>Đã ghi nhận ${strikes} lần rời trang / mất toàn màn hình</span>`
+    : '<span>✓</span><span>Chưa ghi nhận rời tab</span>';
+}
+
+function storeCurrentAnswer(value) {
+  const question = currentExam.questions[currentIndex];
+  if (!question || !value) answers.delete(question.number);
+  else answers.set(question.number, value);
+  renderQuestionIndicators();
+  updateAnswerProgress();
+}
+
+function recordIntegrityEvent() {
+  if (!attemptActive) return;
+  strikes += 1;
+  updateAnswerProgress();
+}
+
+function normalizedAnswer(value) {
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function checkAnswer(question, answer) {
+  const accepted = Array.isArray(question.answer) ? question.answer : [question.answer];
+  const actual = normalizedAnswer(answer);
+  return accepted.some((value) => normalizedAnswer(value) === actual);
+}
+
+function submitExam(expired = false) {
+  if (!attemptActive) return;
+  attemptActive = false;
+  window.clearInterval(timerId);
+  timerId = null;
+  ui['exam-audio'].pause();
+
+  const correctCount = currentExam.questions.reduce((count, question) =>
+    count + (checkAnswer(question, answers.get(question.number)) ? 1 : 0), 0);
+  const score = (correctCount / currentExam.questions.length) * 10;
+  ui['result-score'].textContent = score.toFixed(1);
+  ui['result-detail'].textContent = `${correctCount} / ${currentExam.questions.length} câu đúng${expired ? ' · Hết giờ, bài đã được nộp tự động.' : ' · Đã hoàn thành bài luyện.'}`;
+  ui['result-integrity'].textContent = strikes
+    ? `Có ${strikes} lần rời tab hoặc thoát toàn màn hình được ghi nhận trong lượt này. Đây chỉ là tín hiệu trên thiết bị, không phải kết luận gian lận.`
+    : 'Không ghi nhận lần rời tab hoặc thoát toàn màn hình nào.';
+  ui['result-integrity'].classList.toggle('has-flags', strikes > 0);
+  ui['answer-review'].innerHTML = currentExam.questions.map((question) => {
+    const response = answers.get(question.number);
+    const correct = checkAnswer(question, response);
+    const expected = Array.isArray(question.answer) ? question.answer.join(' / ') : question.answer;
+    return `<article class="review-item ${correct ? 'is-correct' : 'is-wrong'}">
+      <strong>Câu ${question.number} · ${correct ? 'Đúng' : 'Chưa đúng'}</strong>
+      <span>${response ? `Bạn chọn: ${escapeHtml(response)} · ` : 'Chưa trả lời · '}</span><span class="review-answer">Đáp án: ${escapeHtml(expected)}</span>
+    </article>`;
+  }).join('');
+  ui['result-modal'].classList.remove('is-hidden');
+  ui['close-result'].focus();
+}
+
+function returnToList() {
+  ui['result-modal'].classList.add('is-hidden');
+  ui['quiz-shell'].classList.add('is-hidden');
+  document.querySelector('main').classList.remove('is-hidden');
+  document.querySelector('.site-header').classList.remove('is-hidden');
+  document.querySelector('.site-footer').classList.remove('is-hidden');
+  currentExam = null;
+  window.scrollTo(0, 0);
+}
+
+ui['term-filter'].addEventListener('change', renderExamList);
+ui['exam-list'].addEventListener('click', (event) => {
+  const button = event.target.closest('[data-exam-id]');
+  if (button) startExam(button.dataset.examId);
+});
+ui['answer-options'].addEventListener('click', (event) => {
+  const option = event.target.closest('[data-answer]');
+  if (option) {
+    storeCurrentAnswer(option.dataset.answer);
+    renderQuestion();
+  }
+});
+ui['answer-options'].addEventListener('input', (event) => {
+  if (event.target.matches('.answer-input')) storeCurrentAnswer(event.target.value.trim());
+});
+ui['prev-question'].addEventListener('click', () => {
+  if (currentIndex > 0) { currentIndex -= 1; renderQuestion(); }
+});
+ui['next-question'].addEventListener('click', () => {
+  if (currentIndex < currentExam.questions.length - 1) { currentIndex += 1; renderQuestion(); }
+});
+ui['submit-quiz'].addEventListener('click', () => submitExam(false));
+ui['question-dots'].addEventListener('click', (event) => {
+  const button = event.target.closest('[data-question-index]');
+  if (button) { currentIndex = Number(button.dataset.questionIndex); renderQuestion(); }
+});
+ui['question-map'].addEventListener('click', (event) => {
+  const button = event.target.closest('[data-question-index]');
+  if (button) { currentIndex = Number(button.dataset.questionIndex); renderQuestion(); }
+});
+ui['exit-quiz'].addEventListener('click', (event) => {
+  if (!currentExam) return;
+  event.preventDefault();
+  if (window.confirm('Thoát bài thi? Lượt làm hiện tại sẽ kết thúc và được ghi nhận là rời trang.')) {
+    recordIntegrityEvent();
+    submitExam(false);
+  }
+});
+ui['close-result'].addEventListener('click', () => ui['result-modal'].classList.add('is-hidden'));
+ui['finish-review'].addEventListener('click', returnToList);
+ui['result-modal'].addEventListener('click', (event) => {
+  if (event.target === ui['result-modal']) ui['result-modal'].classList.add('is-hidden');
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && attemptActive) recordIntegrityEvent();
+});
+window.addEventListener('blur', () => {
+  if (attemptActive && !blurWasCounted) {
+    blurWasCounted = true;
+    recordIntegrityEvent();
+  }
+});
+window.addEventListener('focus', () => { blurWasCounted = false; });
+document.addEventListener('fullscreenchange', () => {
+  if (attemptActive && !document.fullscreenElement) recordIntegrityEvent();
+});
+window.addEventListener('beforeunload', (event) => {
+  if (!attemptActive) return;
+  recordIntegrityEvent();
+  event.preventDefault();
+  event.returnValue = '';
+});
+
+loadExams();
