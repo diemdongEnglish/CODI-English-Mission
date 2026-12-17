@@ -29,6 +29,9 @@ let attemptActive = false;
 let blurWasCounted = false;
 let lastIntegrityAt = 0;
 let resumeAudioOnReturn = false;
+let exitLimit = 0;
+let warningShown = false;
+let banTimerId = null;
 
 async function loadExams() {
   try {
@@ -104,6 +107,8 @@ async function startExam(examId) {
   blurWasCounted = false;
   lastIntegrityAt = 0;
   resumeAudioOnReturn = false;
+  exitLimit = Math.floor(Math.random() * 11) + 10;
+  warningShown = false;
   if (document.documentElement.requestFullscreen) {
     try {
       await document.documentElement.requestFullscreen();
@@ -215,7 +220,11 @@ function recordIntegrityEvent() {
   lastIntegrityAt = now;
   strikes += 1;
   updateAnswerProgress();
-  if (strikes >= 10) cancelExamForExits();
+  if (!warningShown && strikes >= Math.max(1, exitLimit - 3)) {
+    warningShown = true;
+    showIntegrityWarning(exitLimit - strikes);
+  }
+  if (strikes >= exitLimit) cancelExamForExits();
 }
 
 function cancelExamForExits() {
@@ -225,8 +234,39 @@ function cancelExamForExits() {
   timerId = null;
   resumeAudioOnReturn = false;
   ui['exam-audio'].pause();
-  window.alert('Bài thi đã bị hủy vì rời trang hoặc thoát khỏi chế độ làm bài 10 lần. Bạn có thể chọn đề và làm lại.');
-  returnToList();
+  document.getElementById('integrity-warning')?.classList.add('is-hidden');
+  showBanOverlay();
+}
+
+function showIntegrityWarning(remaining) {
+  const warning = document.getElementById('integrity-warning');
+  const copy = document.getElementById('integrity-warning-copy');
+  if (!warning || !copy) return;
+  copy.textContent = `Bạn còn ${remaining} lần rời trang trước khi bài thi bị hủy. Hãy quay lại làm bài nghiêm túc và không tiếp tục thao tác rời trang.`;
+  warning.classList.remove('is-hidden');
+}
+
+function showBanOverlay() {
+  const overlay = document.getElementById('ban-overlay');
+  const countdown = document.getElementById('ban-countdown');
+  if (!overlay || !countdown) return;
+  overlay.classList.remove('is-hidden');
+  let seconds = 120;
+  const render = () => {
+    countdown.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  };
+  render();
+  banTimerId = window.setInterval(() => {
+    seconds -= 1;
+    render();
+    if (seconds <= 0) {
+      window.clearInterval(banTimerId);
+      banTimerId = null;
+      overlay.classList.add('is-hidden');
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      window.location.reload();
+    }
+  }, 1000);
 }
 
 function normalizedAnswer(value) {
@@ -343,6 +383,9 @@ ui['exit-quiz'].addEventListener('click', (event) => {
 });
 ui['close-result'].addEventListener('click', () => ui['result-modal'].classList.add('is-hidden'));
 ui['finish-review'].addEventListener('click', returnToList);
+document.getElementById('integrity-warning-close')?.addEventListener('click', () => {
+  document.getElementById('integrity-warning')?.classList.add('is-hidden');
+});
 ui['result-modal'].addEventListener('click', (event) => {
   if (event.target === ui['result-modal']) ui['result-modal'].classList.add('is-hidden');
 });
@@ -376,11 +419,21 @@ document.addEventListener('keydown', (event) => {
   const modifier = event.ctrlKey || event.metaKey;
   const developerToolsShortcut = event.key === 'F12'
     || (modifier && ['u', 's'].includes(key))
-    || (modifier && event.shiftKey && ['i', 'j', 'c'].includes(key));
+    || (modifier && event.shiftKey && ['i', 'j', 'c'].includes(key))
+    || (modifier && event.shiftKey && key === 's')
+    || (modifier && ['p', 'a', 'k'].includes(key))
+    || (event.altKey && key === 'f');
   if (developerToolsShortcut) {
     event.preventDefault();
     recordIntegrityEvent();
   }
+  if (event.key === 'PrintScreen') {
+    event.preventDefault();
+    recordIntegrityEvent();
+  }
+});
+document.addEventListener('selectstart', (event) => {
+  if (attemptActive) event.preventDefault();
 });
 window.addEventListener('blur', () => {
   if (attemptActive && !blurWasCounted) {
