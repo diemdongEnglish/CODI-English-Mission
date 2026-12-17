@@ -214,6 +214,9 @@ h1, h2, h3, p { margin-top: 0; }
 .ban-home-button { width: 100%; margin-top: 18px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; }
 .integrity-card .ban-home-button { margin-top: 10px; }
 .ban-home-button:hover { background: rgba(255,255,255,.14); }
+.quiz-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.quiz-home-button { min-height: 38px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; background: rgba(255,255,255,.08); color: #fff; font-size: 9px; font-weight: 700; cursor: pointer; }
+.quiz-home-button:hover { background: rgba(255,255,255,.15); }
 
 @media (max-width: 1000px) {
   .exam-grid { grid-template-columns: repeat(2, 1fr); }
@@ -272,6 +275,8 @@ h1, h2, h3, p { margin-top: 0; }
   .result-card { padding: 28px 18px; }.result-card h2 { font-size: 23px; }.result-score { font-size: 38px; }
   .integrity-card { padding: 24px 18px 20px; }.integrity-card h2, .ban-card h2 { font-size: 21px; }
   .ban-card { padding: 28px 18px 22px; }.ban-countdown { font-size: 30px; }
+  .quiz-actions { gap: 4px; }
+  .quiz-home-button { max-width: 58px; min-height: 34px; padding: 5px 6px; font-size: 7px; line-height: 1.15; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
