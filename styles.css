@@ -213,6 +213,13 @@ h1, h2, h3, p { margin-top: 0; }
 .ban-encourage { margin: 0; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.14); color: #a7f3d0; font-size: 12px; line-height: 1.65; }
 .ban-home-button { width: 100%; margin-top: 18px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; }
 .integrity-card .ban-home-button { margin-top: 10px; }
+.quit-confirm-card { width: min(560px, calc(100% - 32px)); }
+.quit-confirm-card > p:not(.integrity-kicker) { margin-bottom: 22px; }
+.quit-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quit-confirm-actions .button { width: 100%; }
+.quit-confirm-cancel { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; }
+.quit-confirm-submit { background: linear-gradient(135deg,#db2777,#ef4444); color: #fff; }
+.quit-confirm-submit:hover { background: linear-gradient(135deg,#be185d,#dc2626); }
 .ban-home-button:hover { background: rgba(255,255,255,.14); }
 .quiz-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .quiz-home-button { min-height: 38px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; background: rgba(255,255,255,.08); color: #fff; font-size: 9px; font-weight: 700; cursor: pointer; }
@@ -277,6 +284,7 @@ h1, h2, h3, p { margin-top: 0; }
   .ban-card { padding: 28px 18px 22px; }.ban-countdown { font-size: 30px; }
   .quiz-actions { gap: 4px; }
   .quiz-home-button { max-width: 58px; min-height: 34px; padding: 5px 6px; font-size: 7px; line-height: 1.15; }
+  .quit-confirm-actions { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
