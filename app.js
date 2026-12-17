@@ -395,10 +395,7 @@ ui['question-map'].addEventListener('click', (event) => {
 ui['exit-quiz'].addEventListener('click', (event) => {
   if (!currentExam) return;
   event.preventDefault();
-  if (window.confirm('Thoát bài thi? Lượt làm hiện tại sẽ kết thúc và được ghi nhận là rời trang.')) {
-    recordIntegrityEvent();
-    submitExam(false);
-  }
+  document.getElementById('quit-confirm-modal')?.classList.remove('is-hidden');
 });
 ui['close-result'].addEventListener('click', () => ui['result-modal'].classList.add('is-hidden'));
 ui['finish-review'].addEventListener('click', returnToList);
@@ -413,7 +410,12 @@ document.getElementById('ban-home')?.addEventListener('click', () => {
   window.location.href = './';
 });
 document.getElementById('quiz-home')?.addEventListener('click', () => {
-  if (!window.confirm('Bạn có chắc chắn rằng bạn sẽ bỏ bài thi không? Sau khi xác nhận, bài thi sẽ bị hủy.')) return;
+  document.getElementById('quit-confirm-modal')?.classList.remove('is-hidden');
+});
+document.getElementById('quit-confirm-cancel')?.addEventListener('click', () => {
+  document.getElementById('quit-confirm-modal')?.classList.add('is-hidden');
+});
+document.getElementById('quit-confirm-submit')?.addEventListener('click', () => {
   attemptActive = false;
   window.clearInterval(timerId);
   timerId = null;
