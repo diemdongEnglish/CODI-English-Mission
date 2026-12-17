@@ -490,11 +490,9 @@ window.addEventListener('focus', () => {
 document.addEventListener('fullscreenchange', () => {
   if (attemptActive && !document.fullscreenElement) recordIntegrityEvent();
 });
-window.addEventListener('beforeunload', (event) => {
+window.addEventListener('beforeunload', () => {
   if (!attemptActive) return;
   recordIntegrityEvent();
-  event.preventDefault();
-  event.returnValue = '';
 });
 
 loadExams();
