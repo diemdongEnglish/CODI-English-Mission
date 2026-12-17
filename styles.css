@@ -211,6 +211,9 @@ h1, h2, h3, p { margin-top: 0; }
 .ban-countdown { width: 150px; margin: 0 auto 14px; padding: 10px 0; border: 1px solid rgba(244,114,182,.65); border-radius: 12px; color: #fff; font: 800 34px/1 'Manrope', sans-serif; letter-spacing: 2px; background: rgba(244,114,182,.12); }
 .ban-note { margin: 0 auto 15px; color: #f9a8d4; font-size: 12px; line-height: 1.55; }
 .ban-encourage { margin: 0; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.14); color: #a7f3d0; font-size: 12px; line-height: 1.65; }
+.ban-home-button { width: 100%; margin-top: 18px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; }
+.integrity-card .ban-home-button { margin-top: 10px; }
+.ban-home-button:hover { background: rgba(255,255,255,.14); }
 
 @media (max-width: 1000px) {
   .exam-grid { grid-template-columns: repeat(2, 1fr); }
