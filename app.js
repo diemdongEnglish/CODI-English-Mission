@@ -33,6 +33,39 @@ let exitLimit = 0;
 let warningShown = false;
 let banTimerId = null;
 
+const BAN_STORAGE_KEY = 'codiIntegrityBan';
+const BAN_COUNT_KEY = 'codiIntegrityViolationCount';
+
+function getStoredBanSeconds() {
+  const storedUntil = Number(localStorage.getItem(BAN_STORAGE_KEY) || 0);
+  return Math.max(0, Math.ceil((storedUntil - Date.now()) / 1000));
+}
+
+function showBanOverlay(secondsOverride) {
+  const overlay = document.getElementById('ban-overlay');
+  const countdown = document.getElementById('ban-countdown');
+  if (!overlay || !countdown) return;
+  let seconds = Number.isFinite(secondsOverride) ? secondsOverride : getStoredBanSeconds();
+  if (seconds <= 0) return;
+  overlay.classList.remove('is-hidden');
+  const render = () => {
+    countdown.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  };
+  render();
+  if (banTimerId) window.clearInterval(banTimerId);
+  banTimerId = window.setInterval(() => {
+    seconds = Math.max(0, Math.ceil((Number(localStorage.getItem(BAN_STORAGE_KEY) || 0) - Date.now()) / 1000));
+    render();
+    if (seconds <= 0) {
+      window.clearInterval(banTimerId);
+      banTimerId = null;
+      overlay.classList.add('is-hidden');
+      localStorage.removeItem(BAN_STORAGE_KEY);
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+  }, 1000);
+}
+
 async function loadExams() {
   try {
     const response = await fetch('data/exams.json');
@@ -235,7 +268,11 @@ function cancelExamForExits() {
   resumeAudioOnReturn = false;
   ui['exam-audio'].pause();
   document.getElementById('integrity-warning')?.classList.add('is-hidden');
-  showBanOverlay();
+  const previousCount = Number(localStorage.getItem(BAN_COUNT_KEY) || 0);
+  const seconds = Math.min(360, 120 + previousCount * 30);
+  localStorage.setItem(BAN_COUNT_KEY, String(previousCount + 1));
+  localStorage.setItem(BAN_STORAGE_KEY, String(Date.now() + seconds * 1000));
+  showBanOverlay(seconds);
 }
 
 function showIntegrityWarning(remaining) {
@@ -244,29 +281,6 @@ function showIntegrityWarning(remaining) {
   if (!warning || !copy) return;
   copy.textContent = `Bạn còn ${remaining} lần rời trang trước khi bài thi bị hủy. Hãy quay lại làm bài nghiêm túc và không tiếp tục thao tác rời trang.`;
   warning.classList.remove('is-hidden');
-}
-
-function showBanOverlay() {
-  const overlay = document.getElementById('ban-overlay');
-  const countdown = document.getElementById('ban-countdown');
-  if (!overlay || !countdown) return;
-  overlay.classList.remove('is-hidden');
-  let seconds = 120;
-  const render = () => {
-    countdown.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-  };
-  render();
-  banTimerId = window.setInterval(() => {
-    seconds -= 1;
-    render();
-    if (seconds <= 0) {
-      window.clearInterval(banTimerId);
-      banTimerId = null;
-      overlay.classList.add('is-hidden');
-      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-      window.location.reload();
-    }
-  }, 1000);
 }
 
 function normalizedAnswer(value) {
@@ -386,6 +400,12 @@ ui['finish-review'].addEventListener('click', returnToList);
 document.getElementById('integrity-warning-close')?.addEventListener('click', () => {
   document.getElementById('integrity-warning')?.classList.add('is-hidden');
 });
+document.getElementById('integrity-warning-home')?.addEventListener('click', () => {
+  window.location.href = './';
+});
+document.getElementById('ban-home')?.addEventListener('click', () => {
+  window.location.href = './';
+});
 ui['result-modal'].addEventListener('click', (event) => {
   if (event.target === ui['result-modal']) ui['result-modal'].classList.add('is-hidden');
 });
@@ -461,3 +481,5 @@ window.addEventListener('beforeunload', (event) => {
 });
 
 loadExams();
+const activeBanSeconds = getStoredBanSeconds();
+if (activeBanSeconds > 0) showBanOverlay(activeBanSeconds);
