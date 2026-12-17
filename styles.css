@@ -198,6 +198,20 @@ h1, h2, h3, p { margin-top: 0; }
 .review-answer { color: #16827f; }
 .result-done { width: 100%; margin-top: 20px; }
 
+.integrity-card, .ban-card { width: min(520px, calc(100% - 32px)); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; background: linear-gradient(155deg, rgba(28,22,78,.98), rgba(15,23,58,.98)); color: #fff; box-shadow: 0 28px 90px rgba(0,0,0,.48); text-align: center; }
+.integrity-card { padding: 30px 26px 26px; }
+.integrity-kicker { margin: 0 0 9px; color: #f9a8d4; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; }
+.integrity-card h2, .ban-card h2 { margin: 0 0 12px; font: 800 25px/1.25 'Manrope', sans-serif; }
+.integrity-card p:not(.integrity-kicker) { margin: 0 auto 20px; color: #d1d5ed; font-size: 13px; line-height: 1.65; }
+.integrity-card .button { width: 100%; }
+.ban-overlay { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; overflow: auto; padding: 20px; background: rgba(5,7,24,.94); backdrop-filter: blur(12px); }
+.ban-card { padding: 34px 28px 28px; border-color: rgba(244,114,182,.5); }
+.ban-symbol { width: 64px; height: 64px; margin: 0 auto 17px; border: 3px solid #f472b6; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 38px/1 'Manrope', sans-serif; box-shadow: 0 0 28px rgba(244,114,182,.28); }
+.ban-copy { margin: 0 auto 18px; color: #e1e3f3; font-size: 13px; line-height: 1.65; }
+.ban-countdown { width: 150px; margin: 0 auto 14px; padding: 10px 0; border: 1px solid rgba(244,114,182,.65); border-radius: 12px; color: #fff; font: 800 34px/1 'Manrope', sans-serif; letter-spacing: 2px; background: rgba(244,114,182,.12); }
+.ban-note { margin: 0 auto 15px; color: #f9a8d4; font-size: 12px; line-height: 1.55; }
+.ban-encourage { margin: 0; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.14); color: #a7f3d0; font-size: 12px; line-height: 1.65; }
+
 @media (max-width: 1000px) {
   .exam-grid { grid-template-columns: repeat(2, 1fr); }
   .how-inner { gap: 42px; }
@@ -253,6 +267,8 @@ h1, h2, h3, p { margin-top: 0; }
   .quiz-aside { grid-template-columns: 1fr; }
   .question-map { grid-template-columns: repeat(10,1fr); }
   .result-card { padding: 28px 18px; }.result-card h2 { font-size: 23px; }.result-score { font-size: 38px; }
+  .integrity-card { padding: 24px 18px 20px; }.integrity-card h2, .ban-card h2 { font-size: 21px; }
+  .ban-card { padding: 28px 18px 22px; }.ban-countdown { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
