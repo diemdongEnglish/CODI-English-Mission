@@ -130,6 +130,11 @@ function conciseOptionText(text, question) {
 }
 
 async function startExam(examId) {
+  const activeBanSeconds = getStoredBanSeconds();
+  if (activeBanSeconds > 0) {
+    showBanOverlay(activeBanSeconds);
+    return;
+  }
   currentExam = exams.find((exam) => exam.id === examId);
   if (!currentExam) return;
   currentIndex = 0;
@@ -404,6 +409,16 @@ document.getElementById('integrity-warning-home')?.addEventListener('click', () 
   window.location.href = './';
 });
 document.getElementById('ban-home')?.addEventListener('click', () => {
+  document.getElementById('ban-overlay')?.classList.add('is-hidden');
+  window.location.href = './';
+});
+document.getElementById('quiz-home')?.addEventListener('click', () => {
+  if (!window.confirm('Bạn có chắc chắn rằng bạn sẽ bỏ bài thi không? Sau khi xác nhận, bài thi sẽ bị hủy.')) return;
+  attemptActive = false;
+  window.clearInterval(timerId);
+  timerId = null;
+  ui['exam-audio'].pause();
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   window.location.href = './';
 });
 ui['result-modal'].addEventListener('click', (event) => {
@@ -481,5 +496,3 @@ window.addEventListener('beforeunload', (event) => {
 });
 
 loadExams();
-const activeBanSeconds = getStoredBanSeconds();
-if (activeBanSeconds > 0) showBanOverlay(activeBanSeconds);
