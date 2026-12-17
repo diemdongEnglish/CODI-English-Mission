@@ -100,7 +100,7 @@
 
       <section class="notice-wrap section-wrap" id="about">
         <div class="notice-icon" aria-hidden="true">i</div>
-        <div><strong>Lưu ý khi luyện đề</strong><p>Đề giữa kỳ có 40 câu, đề cuối kỳ có 32 câu theo bộ tài liệu đã gửi; đồng hồ luyện tập đặt 50 phút theo yêu cầu. Phần điền từ giữa kỳ dùng các lựa chọn trong word bank gốc. Khi làm bài, trang sẽ thử bật toàn màn hình và ghi nhận một số dấu hiệu như chuyển tab, rời trang hoặc phím tắt công cụ nhà phát triển. Đây chỉ là biện pháp nhắc nhở phía trình duyệt, có thể ghi nhận nhầm và không thể giấu đáp án hay xác minh gian lận.</p></div>
+        <div><strong>Lưu ý khi luyện đề</strong><p>Đề giữa kỳ có 40 câu, đề cuối kỳ có 32 câu theo bộ tài liệu đã gửi; đồng hồ luyện tập đặt 50 phút theo yêu cầu. Phần điền từ giữa kỳ dùng các lựa chọn trong word bank gốc. Khi làm bài, trang sẽ thử bật toàn màn hình và ghi nhận một số dấu hiệu như chuyển tab, rời trang hoặc phím tắt công cụ nhà phát triển.</p></div>
       </section>
     </main>
 
@@ -161,6 +161,27 @@
         <div id="result-integrity" class="result-integrity"></div>
         <div id="answer-review" class="answer-review"></div>
         <button class="button button-primary result-done" type="button" id="finish-review">Trở về danh sách đề</button>
+      </section>
+    </div>
+
+    <div class="modal-backdrop integrity-backdrop is-hidden" id="integrity-warning" role="alertdialog" aria-modal="true" aria-labelledby="integrity-warning-title">
+      <section class="integrity-card">
+        <p class="integrity-kicker">CẢNH BÁO NGHIÊM TRỌNG</p>
+        <h2 id="integrity-warning-title">Bạn sắp vượt giới hạn rời trang</h2>
+        <p id="integrity-warning-copy">Hãy quay lại và tiếp tục nghiêm túc. Nếu tiếp tục rời trang, bài thi sẽ bị hủy.</p>
+        <button type="button" class="button button-primary" id="integrity-warning-close">Tôi đã hiểu, quay lại làm bài</button>
+      </section>
+    </div>
+
+    <div class="ban-overlay is-hidden" id="ban-overlay" role="dialog" aria-modal="true" aria-labelledby="ban-title">
+      <section class="ban-card">
+        <div class="ban-symbol" aria-hidden="true">!</div>
+        <p class="integrity-kicker">TRẠNG THÁI TẠM KHÓA</p>
+        <h2 id="ban-title">Bạn đã bị tạm khóa</h2>
+        <p class="ban-copy">Bạn đã rời trang hoặc thoát chế độ làm bài quá nhiều lần. Hành vi này vi phạm tinh thần nghiêm túc của buổi luyện thi.</p>
+        <div class="ban-countdown" id="ban-countdown">02:00</div>
+        <p class="ban-note">Hãy luyện đề thi khác hoặc đợi hết thời gian chờ. Bài thi mới sẽ mở lại khi bộ đếm kết thúc.</p>
+        <p class="ban-encourage">Đừng để một lần sai khiến bạn bỏ cuộc. Bình tĩnh, rút kinh nghiệm và quay lại mạnh mẽ hơn — ý chí học tập của bạn hoàn toàn có thể tiến bộ.</p>
       </section>
     </div>
 
