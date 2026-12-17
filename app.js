@@ -16,6 +16,7 @@ const ui = Object.fromEntries([
   'result-detail', 'result-integrity', 'answer-review', 'finish-review',
   'close-result', 'exit-quiz'
 ].map((id) => [id, document.getElementById(id)]));
+ui['result-title'] = document.getElementById('result-title');
 
 let exams = [];
 let currentExam = null;
@@ -27,6 +28,7 @@ let remainingSeconds = 0;
 let attemptActive = false;
 let blurWasCounted = false;
 let lastIntegrityAt = 0;
+let resumeAudioOnReturn = false;
 
 async function loadExams() {
   try {
@@ -68,6 +70,29 @@ function escapeHtml(value) {
   })[char]);
 }
 
+function conciseOptionText(text, question) {
+  let value = String(text ?? '').replace(/\b([A-Za-z])\s+(?=[A-Za-z]\b)/g, '$1').trim();
+  if (value.length <= 220) return value;
+
+  if (/blank\s*\(\d+\)/i.test(question.prompt || '') || /blank/i.test(question.prompt || '')) {
+    return value.split(/\s+/)[0] || value;
+  }
+
+  const markers = [
+    /\bDISCOVER THE\b/i, /\bCONNECT YOUR\b/i, /\bLifelong learning\b/i,
+    /\bHow to find\b/i, /\bWhat is a part-time job\b/i,
+    /\bA letter of application\b/i, /\bFirst of all\b/i,
+    /\bFor centuries\b/i, /\bYoung workers\b/i,
+    /\bVirtual classes\b/i, /\bUnderstanding ChatGPT\b/i
+  ];
+  for (const marker of markers) {
+    const match = marker.exec(value);
+    if (match && match.index > 8) value = value.slice(0, match.index).trim();
+  }
+  value = value.replace(/[.!?]+$/, '').trim();
+  return value.length > 220 ? value.slice(0, 217).trimEnd() + '...' : value;
+}
+
 async function startExam(examId) {
   currentExam = exams.find((exam) => exam.id === examId);
   if (!currentExam) return;
@@ -78,6 +103,7 @@ async function startExam(examId) {
   attemptActive = true;
   blurWasCounted = false;
   lastIntegrityAt = 0;
+  resumeAudioOnReturn = false;
   if (document.documentElement.requestFullscreen) {
     try {
       await document.documentElement.requestFullscreen();
@@ -136,8 +162,9 @@ function renderQuestion() {
     ui['answer-options'].innerHTML = question.options.map((option, index) => {
       const value = option.label || String.fromCharCode(65 + index);
       const isSelected = selected === value;
+      const displayText = conciseOptionText(option.text, question);
       return `<button type="button" class="answer-option${isSelected ? ' is-selected' : ''}" data-answer="${escapeHtml(value)}" aria-pressed="${isSelected}">
-        <span class="option-letter">${escapeHtml(value)}</span><span>${escapeHtml(option.text)}</span>
+        <span class="option-letter">${escapeHtml(value)}</span><span>${escapeHtml(displayText)}</span>
       </button>`;
     }).join('');
   } else {
@@ -188,6 +215,18 @@ function recordIntegrityEvent() {
   lastIntegrityAt = now;
   strikes += 1;
   updateAnswerProgress();
+  if (strikes >= 10) cancelExamForExits();
+}
+
+function cancelExamForExits() {
+  if (!attemptActive) return;
+  attemptActive = false;
+  window.clearInterval(timerId);
+  timerId = null;
+  resumeAudioOnReturn = false;
+  ui['exam-audio'].pause();
+  window.alert('Bài thi đã bị hủy vì rời trang hoặc thoát khỏi chế độ làm bài 10 lần. Bạn có thể chọn đề và làm lại.');
+  returnToList();
 }
 
 function normalizedAnswer(value) {
@@ -201,6 +240,22 @@ function checkAnswer(question, answer) {
   return accepted.some((value) => normalizedAnswer(value) === actual);
 }
 
+function scoreEncouragement(score) {
+  if (score >= 9) {
+    return ['Xuất sắc!', 'Chúc mừng bạn — kết quả rất tuyệt! Hãy giữ phong độ này nhé.'];
+  }
+  if (score >= 7) {
+    return ['Làm tốt lắm!', 'Bạn đã nắm khá chắc đề. Ôn thêm vài điểm yếu và thành tích sẽ còn cao hơn.'];
+  }
+  if (score >= 5) {
+    return ['Tiến bộ rồi!', 'Bạn đang đi đúng hướng. Hãy xem lại đáp án và luyện thêm một lượt nữa nhé.'];
+  }
+  if (score >= 3) {
+    return ['Cố gắng thêm nhé!', 'Mỗi lượt làm là một bước tiến. Đừng nản — xem kỹ phần sai rồi thử lại.'];
+  }
+  return ['Đừng nản!', 'Khởi đầu chưa như ý nhưng bạn hoàn toàn có thể cải thiện. Ôn lại bài và làm lại nhé.'];
+}
+
 function submitExam(expired = false) {
   if (!attemptActive) return;
   attemptActive = false;
@@ -211,8 +266,10 @@ function submitExam(expired = false) {
   const correctCount = currentExam.questions.reduce((count, question) =>
     count + (checkAnswer(question, answers.get(question.number)) ? 1 : 0), 0);
   const score = (correctCount / currentExam.questions.length) * 10;
+  const [resultTitle, encouragement] = scoreEncouragement(score);
   ui['result-score'].textContent = score.toFixed(1);
-  ui['result-detail'].textContent = `${correctCount} / ${currentExam.questions.length} câu đúng${expired ? ' · Hết giờ, bài đã được nộp tự động.' : ' · Đã hoàn thành bài luyện.'}`;
+  ui['result-title'].textContent = resultTitle;
+  ui['result-detail'].textContent = `${encouragement} ${correctCount} / ${currentExam.questions.length} câu đúng${expired ? ' · Hết giờ, bài đã được nộp tự động.' : ' · Đã hoàn thành bài luyện.'}`;
   ui['result-integrity'].textContent = strikes
     ? `Có ${strikes} lần rời tab hoặc thoát toàn màn hình được ghi nhận trong lượt này. Đây chỉ là tín hiệu trên thiết bị, không phải kết luận gian lận.`
     : 'Không ghi nhận lần rời tab hoặc thoát toàn màn hình nào.';
@@ -231,6 +288,7 @@ function submitExam(expired = false) {
 }
 
 function returnToList() {
+  resumeAudioOnReturn = false;
   ui['result-modal'].classList.add('is-hidden');
   ui['quiz-shell'].classList.add('is-hidden');
   document.querySelector('main').classList.remove('is-hidden');
@@ -290,7 +348,15 @@ ui['result-modal'].addEventListener('click', (event) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && attemptActive) recordIntegrityEvent();
+  if (!attemptActive) return;
+  if (document.visibilityState === 'hidden') {
+    resumeAudioOnReturn = !ui['exam-audio'].paused;
+    if (resumeAudioOnReturn) ui['exam-audio'].pause();
+    recordIntegrityEvent();
+  } else if (resumeAudioOnReturn) {
+    resumeAudioOnReturn = false;
+    ui['exam-audio'].play().catch(() => {});
+  }
 });
 document.addEventListener('contextmenu', (event) => {
   if (attemptActive) event.preventDefault();
@@ -318,11 +384,19 @@ document.addEventListener('keydown', (event) => {
 });
 window.addEventListener('blur', () => {
   if (attemptActive && !blurWasCounted) {
+    resumeAudioOnReturn = resumeAudioOnReturn || !ui['exam-audio'].paused;
+    if (resumeAudioOnReturn) ui['exam-audio'].pause();
     blurWasCounted = true;
     recordIntegrityEvent();
   }
 });
-window.addEventListener('focus', () => { blurWasCounted = false; });
+window.addEventListener('focus', () => {
+  blurWasCounted = false;
+  if (attemptActive && resumeAudioOnReturn) {
+    resumeAudioOnReturn = false;
+    ui['exam-audio'].play().catch(() => {});
+  }
+});
 document.addEventListener('fullscreenchange', () => {
   if (attemptActive && !document.fullscreenElement) recordIntegrityEvent();
 });
